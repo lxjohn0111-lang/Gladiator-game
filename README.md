@@ -72,7 +72,7 @@ npm run dev      # local dev server
 npm run build    # production build into dist/
 ```
 
-Upload the **contents of `dist/`** (zipped) to the CrazyGames developer portal as an HTML5 game. All paths are relative (`base: './'`), and fonts are bundled locally. The only external request is the SDK script.
+Upload `dist/index.html` (or a zip containing only that file) to the CrazyGames developer portal as an HTML5 game. Everything is inlined into that one file; the only external request is the SDK script.
 
 Recommended portal settings: **desktop and mobile** enabled, **landscape** orientation.
 
@@ -100,9 +100,9 @@ src/ui       HUD, menus (the Lanista's Ledger), stylesheet
 
 Everything for the CrazyGames developer portal is in [`crazygames-upload/`](crazygames-upload/):
 
-- `clamor-crazygames.zip`: the game, with `index.html` at the root of the zip
+- `clamor-crazygames.zip`: the game as a single self-contained `index.html` (the only file in the zip), also included unzipped
 - `videos/`: gameplay trailers at 1920×1080 (landscape) and 1080×1620 (portrait, 2:3), each 18 s
 - `covers/`: cover images at 1920×1080, 800×1200 and 800×800
 - `LISTING.md`: the store description, controls text, tags and review notes
 
-To rebuild after changes, run `npm run build` and zip the contents of `dist/`. The trailers come from `tools/record-trailer.cjs` (scripted in `tools/trailer.js`), and the covers from `tools/covers.cjs`.
+To rebuild after changes, run `npm run build`. It writes one self-contained `dist/index.html` (scripts, styles and fonts inlined via `vite-plugin-singlefile`); zip that single file. The trailers come from `tools/record-trailer.cjs` (scripted in `tools/trailer.js`), and the covers from `tools/covers.cjs`.

@@ -83,4 +83,4 @@ The game contains stylised low-poly blood and dismemberment. Players can reduce 
 - CrazyGames HTML5 SDK v3: loading events, gameplay start/stop, happytime, midgame ads (only after a death, at most every 3 minutes), rewarded ads (Revive, Double Spoils), mute setting respected
 - Progress saves through the SDK data module (`SDK.data`), so it follows logged-in players across devices
 - Desktop uses pointer lock after the player's first click. Mobile has full touch controls and asks for landscape
-- About 750 KB total; all assets are generated at runtime; no external requests except the SDK
+- One self-contained index.html (about 1.3 MB, 480 KB zipped): scripts, styles and fonts are inlined, 3D assets and audio are generated at runtime, and the only external request is the SDK

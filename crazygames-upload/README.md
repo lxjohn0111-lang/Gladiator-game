@@ -2,7 +2,8 @@
 
 | File | Portal field | Spec |
 |---|---|---|
-| `clamor-crazygames.zip` | Game files (HTML5) | `index.html` at the zip root, about 750 KB, relative paths only |
+| `clamor-crazygames.zip` | Game files (HTML5) | Contains only `index.html` (about 480 KB zipped). Scripts, styles and fonts are inlined |
+| `index.html` | Game files (HTML5) | The same single file, unzipped, if you prefer to upload the html directly |
 | `videos/clamor-landscape-1920x1080.mp4` | Landscape video | 1920×1080 (16:9), 18 s, H.264, no audio |
 | `videos/clamor-portrait-1080x1620.mp4` | Portrait video | 1080×1620 (2:3), 18 s, H.264, no audio |
 | `covers/cover-landscape-1920x1080.jpg` | Landscape cover | 1920×1080 (16:9) |

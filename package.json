@@ -10,12 +10,13 @@
     "build:artifact": "vite build --mode artifact && node scripts/make-artifact.mjs"
   },
   "dependencies": {
-    "three": "0.170.0",
     "@fontsource/cinzel": "5.1.0",
     "@fontsource/cinzel-decorative": "5.1.0",
-    "@fontsource/im-fell-english": "5.1.0"
+    "@fontsource/im-fell-english": "5.1.0",
+    "three": "0.170.0"
   },
   "devDependencies": {
-    "vite": "5.4.11"
+    "vite": "5.4.11",
+    "vite-plugin-singlefile": "2.0.3"
   }
 }

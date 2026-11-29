@@ -1,7 +1,8 @@
-@import '@fontsource/cinzel/400.css';
-@import '@fontsource/cinzel/700.css';
-@import '@fontsource/cinzel/900.css';
-@import '@fontsource/cinzel-decorative/700.css';
-@import '@fontsource/cinzel-decorative/900.css';
-@import '@fontsource/im-fell-english/400.css';
-@import '@fontsource/im-fell-english/400-italic.css';
+/* Only the Latin woff2 faces the game uses, so they can be inlined into the single-file build. */
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 400; font-display: swap; src: url('../../node_modules/@fontsource/cinzel/files/cinzel-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 700; font-display: swap; src: url('../../node_modules/@fontsource/cinzel/files/cinzel-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cinzel'; font-style: normal; font-weight: 900; font-display: swap; src: url('../../node_modules/@fontsource/cinzel/files/cinzel-latin-900-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cinzel Decorative'; font-style: normal; font-weight: 700; font-display: swap; src: url('../../node_modules/@fontsource/cinzel-decorative/files/cinzel-decorative-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Cinzel Decorative'; font-style: normal; font-weight: 900; font-display: swap; src: url('../../node_modules/@fontsource/cinzel-decorative/files/cinzel-decorative-latin-900-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IM Fell English'; font-style: normal; font-weight: 400; font-display: swap; src: url('../../node_modules/@fontsource/im-fell-english/files/im-fell-english-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IM Fell English'; font-style: italic; font-weight: 400; font-display: swap; src: url('../../node_modules/@fontsource/im-fell-english/files/im-fell-english-latin-400-italic.woff2') format('woff2'); }
