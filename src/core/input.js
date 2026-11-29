@@ -19,6 +19,8 @@ export class Input {
     this.gameActive = false;
     this.lastLockExit = 0;
     this.lockReqT = 0;
+    this.stick = null;
+    this.touch = false;
 
     window.addEventListener('keydown', (e) => {
       if (BLOCK_KEYS.has(e.code)) e.preventDefault();

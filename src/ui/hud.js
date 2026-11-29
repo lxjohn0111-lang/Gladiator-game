@@ -115,7 +115,7 @@ export class HUD {
 
   setWeapon(W, id) {
     this.$('h-wname').textContent = W.name;
-    this.$('h-wtitle').textContent = id === 'fists' ? 'Find a weapon — press E near one' : (W.title || '');
+    this.$('h-wtitle').textContent = id === 'fists' ? (this.touch ? 'Find a weapon — tap TAKE near one' : 'Find a weapon — press E near one') : (W.title || '');
   }
 
   setEnemies(n) {
@@ -184,7 +184,7 @@ export class HUD {
   vote(want, enemy) {
     const v = this.$('h-vote');
     if (!want) { v.classList.remove('on'); return; }
-    v.innerHTML = `<div class="v-k">THE CROWD DEMANDS</div><div class="thumb ${want === 'death' ? 'down' : 'up'}">${thumbSVG()}</div><div class="v-w">${want === 'death' ? 'IUGULA' : 'MISSIO'}</div><div class="v-s">${want === 'death' ? 'Finish him' : 'Spare him — press <b>E</b>'}</div>`;
+    v.innerHTML = `<div class="v-k">THE CROWD DEMANDS</div><div class="thumb ${want === 'death' ? 'down' : 'up'}">${thumbSVG()}</div><div class="v-w">${want === 'death' ? 'IUGULA' : 'MISSIO'}</div><div class="v-s">${want === 'death' ? 'Finish him' : this.touch ? 'Spare him — tap <b>TAKE</b>' : 'Spare him — press <b>E</b>'}</div>`;
     v.classList.add('on');
   }
 
@@ -193,7 +193,7 @@ export class HUD {
     if (!boon) { o.classList.remove('on'); return; }
     const R = RARITY[boon.r];
     o.style.setProperty('--rc', R.color);
-    o.innerHTML = `<img src="${sigilDataURL(sigilFor(boon.id), 64, R.color)}"/><div><div class="o-god">${boon.god} <span>· ${R.name}</span></div><div class="o-name">${boon.name}${level > 0 ? ` <em>${roman(level + 1)}</em>` : ''}</div><div class="o-desc">${boon.desc}</div><div class="o-k">strike it · or press E</div></div>`;
+    o.innerHTML = `<img src="${sigilDataURL(sigilFor(boon.id), 64, R.color)}"/><div><div class="o-god">${boon.god} <span>· ${R.name}</span></div><div class="o-name">${boon.name}${level > 0 ? ` <em>${roman(level + 1)}</em>` : ''}</div><div class="o-desc">${boon.desc}</div><div class="o-k">${this.touch ? 'strike it · or tap TAKE' : 'strike it · or press E'}</div></div>`;
     o.classList.add('on');
   }
 
@@ -257,6 +257,7 @@ export class HUD {
   }
 
   prompt(text) {
+    if (text && this.touch) text = text.replace('<b>E</b>', '<b>TAKE</b>').replace('<b>LMB</b> to punch', '<b>TAP</b> to punch');
     this._set('prompt', text || '', (v) => { const p = this.$('h-prompt'); p.innerHTML = v; p.classList.toggle('on', !!v); });
   }
 

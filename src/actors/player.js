@@ -193,7 +193,15 @@ export class Player {
       this.drag += Math.abs(input.dx) + Math.abs(input.dy);
       const ex = this.hand2.x / 1.15, ey = this.hand2.y / (this.hand2.y > 0 ? 1.15 : 1.0);
       const r = Math.hypot(ex, ey);
-      if (r > 1) { this.hand2.x /= r; this.hand2.y /= r; }
+      if (r > 1) {
+        const ox = this.hand2.x, oy = this.hand2.y;
+        this.hand2.x /= r; this.hand2.y /= r;
+        if (input.touch && g.inputActive) {
+          // on touch screens, dragging past the sword's reach turns your view
+          this.yaw -= ((ox - this.hand2.x) / k) * sens * 0.85;
+          this.pitch = clamp(this.pitch + ((oy - this.hand2.y) / k) * sens * 0.6 * inv, -1.3, 1.25);
+        }
+      }
       if (this.drag > 30) g.tutorial('swing');
     } else {
       this.hand2.x = damp(this.hand2.x, REST.x, 6, dt);
@@ -229,6 +237,7 @@ export class Player {
     if (this.stDelay <= 0) this.st = Math.min(this.maxSt, this.st + 32 * M.stRegen * dt);
     if (this.st < 4) this.exhausted = true;
     if (this.exhausted && this.st > 30) this.exhausted = false;
+    if (input.touch && g.inputActive) this._aimAssist(dt, swinging);
     this._move(dt, input);
     this._updateEye(dt);
     this._simBlade(dt, swinging);
@@ -245,6 +254,30 @@ export class Player {
 
   _spend(v) { this.st -= v; this.stDelay = 0.55; if (this.st < 0) this.st = 0; }
 
+  /** Touch only: gently turn towards the nearest foe in front so thumbs can fight. */
+  _aimAssist(dt, swinging) {
+    const g = this.game;
+    let best = null, bs = 1e9;
+    for (const e of g.enemies) {
+      if (!e.alive || e.state === 'enter' || e.state === 'leave') continue;
+      const dx = e.pos.x - this.pos.x, dz = e.pos.z - this.pos.z;
+      const d = Math.hypot(dx, dz);
+      if (d > 6) continue;
+      let a = Math.atan2(-dx, -dz) - this.yaw;
+      while (a > Math.PI) a -= Math.PI * 2;
+      while (a < -Math.PI) a += Math.PI * 2;
+      if (Math.abs(a) > 0.75) continue;
+      const score = Math.abs(a) * 2 + d * 0.3;
+      if (score < bs) { bs = score; best = { a, d, e }; }
+    }
+    if (!best) return;
+    const moving = Math.hypot(this.vel.x, this.vel.z) > 0.5;
+    const k = (swinging ? 2.6 : moving ? 2.2 : 1.2) * dt;
+    this.yaw += best.a * Math.min(1, k);
+    const tp = Math.atan2(best.e.chest.y - this.eye.y, Math.max(0.6, best.d)) * 0.7;
+    this.pitch += (tp - this.pitch) * Math.min(1, dt * 1.5);
+  }
+
   _move(dt, input) {
     const g = this.game, M = this.mods;
     const f = input && g.inputActive;
@@ -255,12 +288,22 @@ export class Player {
       if (input.down('KeyA') || input.down('ArrowLeft')) ix -= 1;
       if (input.down('KeyD') || input.down('ArrowRight')) ix += 1;
     }
-    const il = Math.hypot(ix, iz);
+    let il = Math.hypot(ix, iz);
     if (il > 0) { ix /= il; iz /= il; g.tutorial('move'); }
+    let stickSprint = false;
+    if (f && input.stick && input.stick.mag > 0.12) {
+      // analog thumbstick: speed follows how far the thumb is pushed
+      const m = Math.min(1, (input.stick.mag - 0.12) / 0.78);
+      ix = (input.stick.x / input.stick.mag) * m;
+      iz = (input.stick.y / input.stick.mag) * m;
+      il = m;
+      stickSprint = input.stick.mag > 0.97 && input.stick.y < -0.75;
+      g.tutorial('move');
+    }
     const c = Math.cos(this.yaw), s = Math.sin(this.yaw);
     const wx = ix * c + iz * s, wz = -ix * s + iz * c;
     let sp = 4.3 * M.move;
-    const sprint = f && (input.down('ShiftLeft') || input.down('ShiftRight')) && iz < 0 && !this.exhausted && !this.guard;
+    const sprint = f && (input.down('ShiftLeft') || input.down('ShiftRight') || stickSprint) && iz < 0 && !this.exhausted && !this.guard;
     if (sprint) { sp = 6.8 * M.move; this._spend(13 * dt); this.stDelay = 0.4; }
     if (this.guard) sp = 2.7 * M.move;
     else if (input && input.mouse[0] && !this.unarmed) sp = Math.min(sp, 3.6 * M.move);
@@ -482,6 +525,7 @@ export class Player {
     if (input.down('KeyS')) iz += 1;
     if (input.down('KeyA')) ix -= 1;
     if (input.down('KeyD')) ix += 1;
+    if (input.stick && input.stick.mag > 0.2) { ix = input.stick.x; iz = input.stick.y; }
     if (!ix && !iz) iz = 1;
     const l = Math.hypot(ix, iz);
     ix /= l; iz /= l;

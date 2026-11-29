@@ -295,6 +295,15 @@ export const startBonus = (t) => (t - 1) * 120;
 function stat(k, v) { return `<div class="ms"><span>${k}</span><b>${v}</b></div>`; }
 
 function controls() {
+  if (document.body.classList.contains('is-touch')) {
+    return `<div class="m-ctrl">
+    <div><b>LEFT THUMB</b> move — push to the edge to sprint</div>
+    <div><b>SWIPE ON THE RIGHT</b> swing your blade — faster swipes hit harder; keep dragging to turn</div>
+    <div><b>TAP THE RIGHT SIDE</b> thrust · <b>HOLD GUARD</b> block (tap just before a blow to PARRY)</div>
+    <div><b>KICK</b> into the spikes · <b>DODGE</b> · <b>THROW</b> your weapon · <b>TAKE</b> weapons, blessings, mercy</div>
+    <div>Play in <b>landscape</b>. Raise <b>Shadows &amp; effects</b> in Options if your device runs smoothly.</div>
+  </div>`;
+  }
   return `<div class="m-ctrl">
     <div><b>W A S D</b> move · <b>SHIFT</b> sprint</div>
     <div><b>HOLD LMB + MOVE MOUSE</b> swing your blade — faster sweeps hit harder</div>
@@ -305,13 +314,13 @@ function controls() {
 }
 
 const TIPS = [
-  'Sweeping the mouse faster makes your blade hit harder. Watch the ring around your aim.',
+  'Faster sweeps make your blade hit harder. Watch the ring around your aim.',
   'Tap guard right before a blow lands to PARRY — the attacker staggers, wide open.',
   'Kick foes into the spiked walls for an instant, crowd-pleasing kill.',
   'Shieldbearers block from the front. Kick their shield aside or strike their legs.',
   'A bored crowd throws rotten fruit. Keep the show going!',
-  'When a foe begs, look to the crowd: thumbs down — finish him; thumbs up — press E to spare.',
-  'Thrown weapons hit very hard. Pick up whatever falls with E.',
+  'When a foe begs, look to the crowd: thumbs down — finish him; thumbs up — spare him.',
+  'Thrown weapons hit very hard. Pick up whatever falls.',
   'The day wears on every five trials — and Champions wait at each turning of the sun.',
   'Glinting steel means a blow is coming. Red marks around your aim show where from.',
   'Decapitations, impalements and parries make the crowd roar — and pay ×3 denarii at DIVINI.',

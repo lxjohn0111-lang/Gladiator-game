@@ -27,6 +27,7 @@ import { clamp, lerp, rand, randi, chance, nextFrame, roman, fmt } from '../core
 import { sigilDataURL } from '../render/textures.js';
 import { Bot } from './bot.js';
 import { initEnv, applyEnv } from '../render/env.js';
+import { TouchControls, isTouchDevice } from '../ui/touch.js';
 
 const V3 = THREE.Vector3;
 const _a = new V3(), _b = new V3(), _q = new THREE.Quaternion(), _e = new THREE.Euler();
@@ -41,6 +42,14 @@ const HINTS = {
   dodge: '<b>SPACE</b> to dodge through an attack',
 };
 const HINT_ORDER = ['move', 'swing', 'stab', 'guard', 'kick', 'dodge'];
+const TOUCH_HINTS = {
+  move: '<b>LEFT THUMB</b> — drag anywhere on the left to move. Push to the edge to sprint',
+  swing: '<b>SWIPE ON THE RIGHT</b> to swing your sword — the faster the swipe, the deadlier the cut',
+  stab: '<b>TAP THE RIGHT SIDE</b> for a quick thrust',
+  guard: '<b>HOLD GUARD</b> to block · tap it just before a blow lands to <b>PARRY</b>',
+  kick: '<b>KICK</b> your foes into the <b>spiked walls</b>',
+  dodge: '<b>DODGE</b> through an attack',
+};
 
 export class Game {
   constructor() {
@@ -90,6 +99,14 @@ export class Game {
     await this.sdk.init();
     this.sdk.loadingStart();
     this.profile.load();
+    this.mobile = isTouchDevice();
+    if (this.mobile && !this.settings.mobileInit) {
+      // phones get a lighter first-run profile; players can raise it in Options
+      this.settings.mobileInit = true;
+      this.settings.quality = 0;
+      this.settings.pixel = 0;
+      this.settings.sens = 1.1;
+    }
     await step(15, 'RAKING THE SAND');
     const canvas = document.getElementById('game');
     this.renderer = new Renderer(canvas);
@@ -118,6 +135,7 @@ export class Game {
     await step(70, 'SHARPENING BLADES');
     this.hud = new HUD(this, this.ui);
     this.menu = new Menu(this, this.ui);
+    this.touch = new TouchControls(this, this.ui);
     this.player = new Player(this);
     this.emperor = new Emperor(this);
     this.run = this._newRun(1);
@@ -125,7 +143,7 @@ export class Game {
     this.player.setWeapon(this.profile.data.equipped);
     this.cam = this._camFX();
     this.renderer.onResize = (w, h) => {
-      document.documentElement.style.setProperty('--uiz', clamp(Math.min(w / 1600, h / 900), 0.5, 1.3).toFixed(3));
+      document.documentElement.style.setProperty('--uiz', (this.touch && this.touch.active ? clamp(Math.min(w / 1050, h / 600), 0.55, 1.3) : clamp(Math.min(w / 1600, h / 900), 0.5, 1.3)).toFixed(3));
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
       this.particles.setViewport(this.renderer.lowH, this.camera.fov);
@@ -211,6 +229,17 @@ export class Game {
   }
 
   _hideClickOv() { this.clickOv.classList.remove('on'); }
+
+  onTouchEnabled() {
+    this._hideClickOv && this.clickOv && this._hideClickOv();
+    const c1 = document.querySelector('.at-cta .c1');
+    if (c1) c1.textContent = 'TAP TO TAKE UP YOUR BLADE';
+    const c3 = document.querySelector('.at-cta .c3');
+    if (c3) c3.innerHTML = '<span><b>LEFT THUMB</b> move</span><span><b>SWIPE RIGHT SIDE</b> swing</span><span><b>TAP</b> thrust</span><span><b>GUARD</b> block / parry</span><span><b>KICK</b> into the spikes</span>';
+    if (this.renderer) this.renderer.resize();
+  }
+
+  vibrate(ms) { if (this.touch) this.touch.vibrate(ms); }
 
   // ================= RUN FLOW =================
   _newRun(trial) {
@@ -442,7 +471,7 @@ export class Game {
     if (this.hintCD > 0) return;
     const next = HINT_ORDER.find((k) => !t[k]);
     if (!next) return;
-    this.hud.hint(HINTS[next], 6);
+    this.hud.hint((this.touch && this.touch.active ? TOUCH_HINTS : HINTS)[next], 6);
     this.hintCD = 7;
   }
 
@@ -455,6 +484,8 @@ export class Game {
     this.particles.gore = s.gore;
     this.decals.enabled = s.gore > 0;
     this.audio.setVolumes(s.vol, s.music, s.sfx);
+    this.renderer.uniforms.uTaps.value = s.quality > 0 ? 12 : 6;
+    this.renderer.minScale = this.mobile ? 0.5 : 0.6;
     const sh = s.quality > 0;
     if (this.renderer.r.shadowMap.enabled !== sh) {
       this.renderer.r.shadowMap.enabled = sh;
@@ -595,6 +626,7 @@ export class Game {
 
   onParry(e, p, perfect) {
     const run = this.run;
+    this.vibrate([12, 40, 18]);
     if (e.atk) e.atk.hit = true;
     if (e.stagger) e.stagger(e.boss ? 0.9 : 1.6);
     if (e.poise !== undefined) e.poise = Math.min(e.poise, e.maxPoise * 0.2);
@@ -626,6 +658,7 @@ export class Game {
 
   onPlayerHurt(dmg, src) {
     const run = this.run;
+    this.vibrate(Math.min(90, 25 + dmg * 2));
     run.trialHits++;
     this.combo = 0;
     this.crowd.add(-2, null);
@@ -703,6 +736,7 @@ export class Game {
     const now = this.time;
     run.kills++;
     s.kills++;
+    this.vibrate(extra.decap ? 45 : 20);
     if (e.isBeast) s.wolves++;
     let favor = 6, score = 100;
     const labels = [];
@@ -788,7 +822,8 @@ export class Game {
 
   _update(realDt) {
     const P = this.player;
-    const frozen = this.paused || this.adPause || (this.playing && !this.input.locked && !this.noLock && !P.dead && !this.dying);
+    this.portrait = !!(this.touch && this.touch.active && window.innerHeight > window.innerWidth * 1.05);
+    const frozen = this.paused || this.adPause || (this.playing && this.portrait && !P.dead && !this.dying) || (this.playing && !this.input.locked && !this.noLock && !P.dead && !this.dying);
     this.inputActive = this.playing && !frozen && !P.dead;
     this.input.gameActive = this.playing && !this.paused && !this.menu.open;
     if (this.playing && !this.paused && !this.input.locked && !this.noLock && !P.dead && !this.dying && !this.menu.open && performance.now() - this.input.lockReqT > 700) this.clickOv.classList.add('on');
@@ -836,6 +871,7 @@ export class Game {
     this._updateCamera(realDt);
     this.audio.setListener(this.camera.position, P.R || _a.set(1, 0, 0));
     this.hud.update(dt, frozen ? 0 : realDt);
+    if (this.touch) this.touch.update();
     this._post(realDt);
     if (this.skipRender) return;
     this.renderer.render(this.scene, this.camera, this.time);

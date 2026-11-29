@@ -241,7 +241,7 @@ canvas#game { position: fixed; inset: 0; display: block; image-rendering: pixela
 .menu.on { display: flex; animation: mIn 0.35s both; }
 .menu.death { background: radial-gradient(ellipse at 50% 40%, rgba(70,4,2,0.75), rgba(4,0,0,0.95)); }
 @keyframes mIn { from { opacity: 0; } to { opacity: 1; } }
-.m-wrap { position: relative; width: min(1080px, 94vw); max-height: 94vh; display: flex; flex-direction: column;
+.m-wrap { position: relative; width: min(1080px, calc(94vw / var(--uiz))); max-height: calc(94vh / var(--uiz)); display: flex; flex-direction: column;
   background: linear-gradient(180deg, #2a211c, #15100c); box-shadow: 0 0 0 1px #000, 0 0 0 4px #3a2a1a, 0 0 0 5px rgba(231,193,106,0.4), 0 30px 80px rgba(0,0,0,0.9); }
 .m-wrap::before { content: ''; position: absolute; inset: 0; background: var(--noise); opacity: 0.4; mix-blend-mode: overlay; pointer-events: none; }
 .m-head { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; background: linear-gradient(180deg, rgba(90,58,26,0.55), rgba(20,13,9,0.2)); border-bottom: 1px solid rgba(231,193,106,0.3); }
@@ -366,3 +366,75 @@ button { font-family: var(--serif); cursor: pointer; }
 .clickov em { font-family: var(--fell); font-size: 16px; color: var(--ash); }
 
 .ov-splat.blood { filter: saturate(1.4) brightness(0.55) hue-rotate(-12deg); }
+
+/* ================= TOUCH ================= */
+html, body { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; overscroll-behavior: none; }
+canvas#game, .touch, .attract, .clickov { touch-action: none; }
+.m-body { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+.touch { position: fixed; inset: 0; z-index: 3; display: none; pointer-events: auto; }
+body.is-touch .touch { display: block; }
+body.is-touch .touch.hidden { display: none; }
+body.is-touch canvas#game { cursor: default; }
+.t-stick { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; transition: opacity 0.2s; }
+.t-stick:not(.on) { transform: translate(calc(env(safe-area-inset-left, 0px) + 112px), calc(100dvh - 118px)) !important; opacity: 0.32; }
+.t-base { position: absolute; width: 124px; height: 124px; margin: -62px 0 0 -62px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(14,9,7,0.15) 40%, rgba(14,9,7,0.55) 70%); box-shadow: inset 0 0 0 2px rgba(231,193,106,0.55), 0 0 0 1px rgba(0,0,0,0.6); }
+.t-base::before { content: ''; position: absolute; inset: 14px; border-radius: 50%; border: 1px dashed rgba(239,227,200,0.25); }
+.t-knob { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #ffe7a8, #b07a3a 55%, #4a2e14); box-shadow: 0 3px 10px rgba(0,0,0,0.6), inset 0 0 0 2px rgba(255,240,200,0.35); }
+.t-stick:not(.on) .t-knob { transform: none !important; }
+.t-swipe { position: absolute; left: 0; top: 0; pointer-events: none; }
+.t-swipe i { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; opacity: 0; transition: opacity 0.15s;
+  background: radial-gradient(circle, rgba(255,231,168,0.45), rgba(255,231,168,0) 70%); box-shadow: 0 0 0 2px rgba(231,193,106,0.5); }
+.t-swipe.on i { opacity: 1; }
+.t-swipe:not(.on) { transform: translate(calc(100vw - 300px), 40dvh) !important; }
+.touch.learned .t-swipe:not(.on)::after { display: none; }
+.t-swipe:not(.on)::after { content: 'SWIPE TO SWING'; position: absolute; transform: translate(-50%, -50%); white-space: nowrap; font-size: 11px; letter-spacing: 0.35em; color: rgba(239,227,200,0.35); text-shadow: 0 1px 2px #000; }
+.tb { position: absolute; width: 66px; height: 66px; padding: 0; border-radius: 50%; border: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  background: radial-gradient(circle at 40% 30%, rgba(110,72,34,0.92), rgba(30,18,10,0.92) 70%); box-shadow: inset 0 0 0 2px rgba(231,193,106,0.7), 0 0 0 1px #000, 0 4px 12px rgba(0,0,0,0.55);
+  color: var(--bone); transition: transform 0.08s, filter 0.08s; touch-action: none; }
+.tb svg { width: 52%; height: 52%; fill: var(--bone); }
+.tb svg .ln { fill: none; stroke: var(--bone); stroke-width: 4; stroke-linecap: round; }
+.tb em { font-style: normal; font-size: 8px; font-weight: 700; letter-spacing: 0.18em; color: var(--gold); margin-top: 1px; }
+.tb.down { transform: scale(0.9); filter: brightness(1.35); }
+.tb.off { opacity: 0.3; }
+.tb-guard { width: 88px; height: 88px; right: calc(24px + env(safe-area-inset-right, 0px)); bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(circle at 40% 30%, rgba(42,106,90,0.95), rgba(14,40,34,0.95) 70%); box-shadow: inset 0 0 0 2px var(--verd), 0 0 0 1px #000, 0 4px 14px rgba(0,0,0,0.6); }
+.tb-guard em { color: #bfeee0; }
+.tb-kick { right: calc(126px + env(safe-area-inset-right, 0px)); bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+.tb-dodge { right: calc(30px + env(safe-area-inset-right, 0px)); bottom: calc(124px + env(safe-area-inset-bottom, 0px)); }
+.tb-throw { right: calc(112px + env(safe-area-inset-right, 0px)); bottom: calc(104px + env(safe-area-inset-bottom, 0px)); width: 54px; height: 54px; }
+.tb-take { right: calc(196px + env(safe-area-inset-right, 0px)); bottom: calc(118px + env(safe-area-inset-bottom, 0px)); width: 72px; height: 72px; display: none;
+  background: radial-gradient(circle at 40% 30%, #ffe7a8, #b07a3a 60%, #4a2e14); animation: takePulse 1s ease-in-out infinite; }
+.tb-take svg { fill: var(--ink); }
+.tb-take em { color: var(--ink); }
+.tb-take.on { display: flex; }
+@keyframes takePulse { 50% { box-shadow: inset 0 0 0 2px #fff3c4, 0 0 0 1px #000, 0 0 22px rgba(255,210,110,0.8); } }
+.tb-pause { width: 44px; height: 44px; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); }
+body.is-touch .hud-br, body.is-touch .keys { display: none; }
+body.is-touch .hud-tr { right: calc((66px + env(safe-area-inset-right, 0px)) / var(--uiz)); top: 10px; }
+body.is-touch .hud-tl { left: calc(12px + env(safe-area-inset-left, 0px)); top: 10px; }
+body.is-touch .hud-bl { left: 50%; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: min(360px, 40vw); }
+body.is-touch .hud-bl .bar .lbl { display: none; }
+body.is-touch .hud-bl .spir .track { margin-right: 56px; }
+body.is-touch .hud-bl .boons { margin-left: 0; justify-content: center; }
+body.is-touch .bossbar { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); width: min(520px, 46vw); }
+body.is-touch .hint { bottom: calc(150px + env(safe-area-inset-bottom, 0px)); max-width: 52vw; font-size: 17px; }
+body.is-touch .feed { top: 26%; right: calc(12px + env(safe-area-inset-right, 0px)); }
+body.is-touch .fi:nth-child(n+5) { display: none; }
+body.is-touch .offer { left: 50%; top: 62px; transform: translateX(-50%); }
+body.is-touch .offer.on { transform: translateX(-50%); }
+body.is-touch .m-wrap { max-height: calc((100dvh - 10px) / var(--uiz)); width: calc((100vw - 20px) / var(--uiz)); }
+body.is-touch .m-head { padding: 8px 16px; }
+body.is-touch .m-big { font-size: 46px; }
+body.is-touch .m-body { padding: 12px 18px; }
+body.is-touch .big { min-width: 240px; padding: 10px 28px; font-size: 20px; }
+body.is-touch .at-cta .c3 span { padding: 5px 8px; }
+
+.rotate { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; text-align: center; pointer-events: auto;
+  background: radial-gradient(ellipse at 50% 45%, #2a140c, #0b0604 75%); }
+.rotate b { display: block; margin-top: 18px; font-family: var(--deco); font-weight: 900; font-size: 26px; letter-spacing: 0.12em; color: var(--gold); }
+.rotate em { display: block; margin-top: 6px; font-family: var(--fell); font-size: 17px; color: var(--ash); }
+.rotate svg { width: 84px; height: 84px; fill: none; stroke: var(--gold); stroke-width: 3; animation: turnPhone 2.2s ease-in-out infinite; }
+@keyframes turnPhone { 0%, 30% { transform: rotate(0); } 60%, 100% { transform: rotate(-90deg); } }
+@media (orientation: portrait) { body.is-touch .rotate { display: flex; } }

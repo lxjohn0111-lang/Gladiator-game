@@ -31,6 +31,7 @@ uniform vec3 uHighTint;
 uniform float uGold;
 uniform float uLetterbox;
 uniform float uBlur;
+uniform float uTaps;
 varying vec2 vUv;
 
 float bayer(vec2 p){
@@ -69,13 +70,14 @@ void main(){
   // cheap pixel bloom
   vec3 bl = vec3(0.0);
   for (int i = 0; i < 12; i++) {
-    float a = float(i) * 2.39996 + uTime * 0.0;
+    if (float(i) >= uTaps) break;
+    float a = float(i) * 2.39996;
     float rr = 1.5 + float(i) * 0.75;
     vec2 o = vec2(cos(a), sin(a)) * rr / uRes;
     vec3 s = texture2D(tScene, uv + o).rgb;
     bl += max(s - uBloomThresh, 0.0);
   }
-  col += bl / 12.0 * uBloom;
+  col += bl / max(1.0, uTaps) * uBloom;
   col *= uExposure;
   col = aces(col);
   float l = dot(col, vec3(0.299, 0.587, 0.114));
@@ -119,8 +121,11 @@ export class Renderer {
     this.r.toneMapping = THREE.NoToneMapping;
     this.pixelSetting = 2;
     this.dynScale = 1;
+    // HDR target where the GPU can render to half floats (most phones too); plain 8-bit otherwise
+    const ext = this.r.extensions;
+    const hdr = ext.has('EXT_color_buffer_half_float') || ext.has('EXT_color_buffer_float');
     this.rt = new THREE.WebGLRenderTarget(4, 4, {
-      type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true,
+      type: hdr ? THREE.HalfFloatType : THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true,
     });
     this.uniforms = {
       tScene: { value: this.rt.texture },
@@ -145,6 +150,7 @@ export class Renderer {
       uGold: { value: 0 },
       uLetterbox: { value: 0 },
       uBlur: { value: 0 },
+      uTaps: { value: 12 },
     };
     this.postScene = new THREE.Scene();
     this.postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -190,7 +196,8 @@ export class Renderer {
     const avg = this._fpsAcc / this._fpsN;
     this._fpsAcc = 0; this._fpsN = 0; this._fpsT = 0;
     const fps = 1 / avg;
-    if (fps < 42 && this.dynScale > 0.6) { this.dynScale = Math.max(0.6, this.dynScale - 0.12); this.resize(); }
+    const floor = this.minScale || 0.6;
+    if (fps < 42 && this.dynScale > floor) { this.dynScale = Math.max(floor, this.dynScale - 0.12); this.resize(); }
     else if (fps > 57 && this.dynScale < 1) { this.dynScale = Math.min(1, this.dynScale + 0.06); this.resize(); }
   }
 

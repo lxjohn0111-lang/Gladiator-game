@@ -20,6 +20,22 @@ The game drops you straight into the arena when it loads. A recruit is already o
 | **E** | Take a weapon · claim a blessing · spare a foe who begs for mercy |
 | **Esc** | Pause (the Lanista's Ledger) · **M** mute |
 
+### Mobile & tablet (touch)
+
+Touch mode switches on automatically on phones and tablets (and on any touchscreen the moment it's touched).
+
+| Touch | Action |
+|---|---|
+| **Left thumb** (anywhere on the left) | Floating joystick. Push to the edge going forward to sprint |
+| **Swipe on the right** | Swing the sword (faster swipe = harder hit). Keep dragging past the sword's reach to turn your view |
+| **Tap on the right** | Thrust |
+| **GUARD** (hold) | Block. Tap just before a blow lands to parry |
+| **KICK · DODGE · THROW** | As on desktop |
+| **TAKE** (appears when useful) | Take a weapon, claim a blessing, spare a foe |
+| **❚❚** | Pause |
+
+Gentle aim assist turns you toward the foe in front while you move or swing. Phones vibrate on hits, parries and kills where supported. Phones start on a lighter profile: lower internal resolution, no shadows, half the crowd and fewer bloom taps. Dynamic resolution keeps the frame rate up, and the profile can be raised in Options. The game asks to be held in landscape.
+
 ## What's in it
 
 - **Physical swordplay.** The hand and blade tip are separate spring bodies, so heavy weapons lag and follow through. Hits are swept segment-vs-capsule tests at sub-frame resolution. You can parry by swinging into an enemy blade, guard, kick shields aside, stab, and throw your weapon.
@@ -58,7 +74,7 @@ npm run build    # production build into dist/
 
 Upload the **contents of `dist/`** (zipped) to the CrazyGames developer portal as an HTML5 game. All paths are relative (`base: './'`), and fonts are bundled locally. The only external request is the SDK script.
 
-Recommended portal settings: **desktop only** (the game is mouse + keyboard and uses pointer lock), landscape 16:9.
+Recommended portal settings: **desktop and mobile** enabled, **landscape** orientation.
 
 ### Debug URL flags
 
@@ -66,6 +82,8 @@ Recommended portal settings: **desktop only** (the game is mouse + keyboard and 
 - `?autostart`: skip the click-to-fight screen
 - `?bot`: autopilot fighter (used for automated testing)
 - `?sim=8`: fixed-step fast simulation for testing
+
+`npm run build:artifact` builds a standalone preview into `dist-artifact/` (no SDK, Google-hosted fonts).
 
 ## Project layout
 
