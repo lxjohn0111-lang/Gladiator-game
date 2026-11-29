@@ -37,6 +37,8 @@ export class CrazySDK {
   }
 
   async init() {
+    // The playable preview build runs outside CrazyGames, where the SDK host is unreachable.
+    if (import.meta.env.VITE_ARTIFACT) return false;
     let present = !!(window.CrazyGames && window.CrazyGames.SDK);
     if (!present) present = await loadScript(SDK_URL, 6000);
     const s = window.CrazyGames && window.CrazyGames.SDK;

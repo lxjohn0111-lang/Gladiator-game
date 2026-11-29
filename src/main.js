@@ -1,3 +1,4 @@
+import './ui/fonts.css';
 import './ui/style.css';
 import { Game } from './game/game.js';
 
