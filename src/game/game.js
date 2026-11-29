@@ -167,7 +167,12 @@ export class Game {
     this._last = performance.now();
     window.__clamor = this;
     window.__CL = { Enemy, Wolf, V3, THREE };
-    requestAnimationFrame((t) => this._frame(t));
+    if (params.has('capture')) {
+      // deterministic frame stepping for recording trailers (driven by an external script)
+      this.capture = true;
+      this.noLock = true;
+      window.__step = (dt = 1 / 30) => { this._update(dt); this.input.endFrame(); };
+    } else requestAnimationFrame((t) => this._frame(t));
     if (params.has('bot')) this.bot = new Bot(this);
     if (params.has('sim')) this.simSteps = +params.get('sim') || 6;
     if (params.has('autostart')) this.startRun(1);
@@ -875,7 +880,7 @@ export class Game {
     this._post(realDt);
     if (this.skipRender) return;
     this.renderer.render(this.scene, this.camera, this.time);
-    if (!frozen) this.renderer.trackPerf(realDt);
+    if (!frozen && !this.capture) this.renderer.trackPerf(realDt);
   }
 
   _attractCam(dt) {

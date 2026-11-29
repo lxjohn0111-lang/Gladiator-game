@@ -304,8 +304,8 @@ export class Combat {
         continue;
       }
       if (e.shield && (e.state === 'block' || (e.state !== 'attack' && chance(0.6)))) {
-        e.knockback(to.clone().lerp(fwd, 0.5), force * 0.6);
-        e.stagger(1.25);
+        e.knockback(to.clone().lerp(fwd, 0.5), force * 0.75);
+        e.staggerAfterKnock = 1.25;
         g.hud.feed('PERRUMPO', 'Shield kicked aside — strike now!', 'gold');
         g.crowd.add(5, 'shieldkick');
       } else e.knockback(to.clone().lerp(fwd, 0.5), force);

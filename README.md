@@ -98,4 +98,11 @@ src/ui       HUD, menus (the Lanista's Ledger), stylesheet
 
 ## Ready-made upload
 
-`release/clamor-crazygames.zip` is a production build (about 750 KB) with `index.html` at the root. You can upload it to the CrazyGames developer portal as-is. Rebuild it after any changes with `npm run build` and zip the contents of `dist/`.
+Everything for the CrazyGames developer portal is in [`crazygames-upload/`](crazygames-upload/):
+
+- `clamor-crazygames.zip`: the game, with `index.html` at the root of the zip
+- `videos/`: gameplay trailers at 1920×1080 (landscape) and 1080×1620 (portrait, 2:3), each 18 s
+- `covers/`: cover images at 1920×1080, 800×1200 and 800×800
+- `LISTING.md`: the store description, controls text, tags and review notes
+
+To rebuild after changes, run `npm run build` and zip the contents of `dist/`. The trailers come from `tools/record-trailer.cjs` (scripted in `tools/trailer.js`), and the covers from `tools/covers.cjs`.

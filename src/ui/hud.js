@@ -165,7 +165,7 @@ export class HUD {
     d.pos.copy(pos);
     d.vx = (Math.random() - 0.5) * 60;
     d.el.textContent = roman(Math.round(dmg));
-    d.el.className = 'dmg' + (crit ? ' crit' : '') + (head ? ' head' : '') + (echo ? ' echo' : '') + (dmg > 60 ? ' big' : '');
+    d.el.className = 'dmg' + (crit ? ' crit' : '') + (head ? ' head' : '') + (echo ? ' echo' : '') + (dmg > 60 ? ' dmg-big' : '');
     d.el.style.display = '';
   }
 

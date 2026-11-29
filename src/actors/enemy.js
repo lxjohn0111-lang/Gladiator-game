@@ -222,7 +222,7 @@ export class Enemy {
         const sp = this.push.length();
         if (sp > 2.2) this._checkImpact(sp);
         if (!this.alive) return;
-        if (sp < 1.2 && this.st > 0.25) { this.staggerT = 0.7; this.setState('stagger'); }
+        if (sp < 1.2 && this.st > 0.25) { this.staggerT = this.staggerAfterKnock || 0.7; this.staggerAfterKnock = 0; this.setState('stagger'); }
         break;
       }
       case 'dodge': {

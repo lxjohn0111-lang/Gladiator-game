@@ -136,7 +136,7 @@ canvas#game { position: fixed; inset: 0; display: block; image-rendering: pixela
 
 .dmg-layer, .bars-layer { position: absolute; inset: 0; }
 .dmg { position: absolute; left: 0; top: 0; font-family: var(--deco); font-weight: 900; font-size: 26px; color: var(--bone); letter-spacing: 0.02em; text-shadow: 0 2px 0 #3a0503, 0 0 6px #000, 2px 0 0 #3a0503, -2px 0 0 #3a0503; white-space: nowrap; }
-.dmg.big { font-size: 36px; color: #ffd8b0; }
+.dmg.dmg-big { font-size: 36px; color: #ffd8b0; }
 .dmg.head { color: #ffb08a; }
 .dmg.crit { color: var(--gold-l); font-size: 40px; text-shadow: 0 2px 0 #6a3a0a, 0 0 14px rgba(255,180,40,0.9); }
 .dmg.echo { color: var(--verd); font-size: 20px; }

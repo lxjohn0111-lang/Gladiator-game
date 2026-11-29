@@ -72,7 +72,7 @@ export class World {
       stone: std({ map: T.stoneTexture('#a38b73', '#55473a', 4, 6), side: THREE.DoubleSide }),
       stoneDark: std({ map: T.stoneTexture('#7a6858', '#3a3029', 5, 4) }),
       marble: std({ map: T.marbleTexture(), roughness: 0.7 }),
-      iron: std({ color: '#3b3733', metalness: 0.75, roughness: 0.45 }),
+      iron: std({ color: '#5a544d', metalness: 0.6, roughness: 0.48 }),
       ironRust: std({ color: '#5a3a2a', metalness: 0.5, roughness: 0.7 }),
       bronze: std({ color: '#a8743a', metalness: 0.85, roughness: 0.35 }),
       wood: std({ map: T.woodTexture() }),
