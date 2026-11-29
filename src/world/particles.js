@@ -8,18 +8,27 @@ attribute vec3 aColor;
 uniform float uScale;
 varying vec3 vC;
 varying float vA;
+varying float vSoft;
 void main(){
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mv;
   gl_PointSize = clamp(aSize * uScale / max(0.05, -mv.z), 1.0, 56.0);
   vC = aColor; vA = aAlpha * smoothstep(0.25, 1.1, -mv.z);
+  vSoft = gl_PointSize > 7.0 ? 1.0 : 0.0;
 }`;
 const FRAG = /* glsl */`
 varying vec3 vC;
 varying float vA;
+varying float vSoft;
 void main(){
-  if (vA <= 0.004) discard;
-  gl_FragColor = vec4(vC, vA);
+  float a = vA;
+  if (vSoft > 0.5) {
+    // big particles (dust, smoke, fire) become chunky soft discs instead of hard squares
+    vec2 q = floor((gl_PointCoord - 0.5) * 8.0 + 0.5) / 8.0;
+    a *= smoothstep(0.5, 0.15, length(q));
+  }
+  if (a <= 0.004) discard;
+  gl_FragColor = vec4(vC, a);
 }`;
 
 const F_BLOOD = 1, F_BOUNCE = 2, F_SWAY = 4, F_GROUNDDIE = 8;
@@ -183,7 +192,7 @@ export class Particles {
     for (let i = 0; i < n; i++) {
       this.normal.spawn(p.x + rand(-0.2, 0.2), p.y + rand(0, 0.1), p.z + rand(-0.2, 0.2),
         rand(-1, 1) * power, rand(0.2, 1.0) * power, rand(-1, 1) * power,
-        rand(0.8, 1.6), rand(0.12, 0.22), rand(0.45, 0.8), color[0], color[1], color[2], color[0] * 1.1, color[1] * 1.1, color[2] * 1.1,
+        rand(0.8, 1.6), rand(0.1, 0.2), rand(0.35, 0.6), color[0], color[1], color[2], color[0] * 1.1, color[1] * 1.1, color[2] * 1.1,
         rand(0.25, 0.45), -0.15, 1.8, 0);
     }
   }

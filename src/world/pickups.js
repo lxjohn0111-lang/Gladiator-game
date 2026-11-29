@@ -84,7 +84,7 @@ export class Pickups {
     const mesh = buildWeapon(id);
     mesh.traverse((m) => { if (m.isMesh) m.castShadow = true; });
     const W = WEAPONS[id];
-    const it = this._add({ type: 'weapon', weaponId: id, mesh, pos: pos.clone(), vel: vel.clone(), life: 60, thrown: true, owner, hitSet: new Set(), spin: W.kind === 'pierce' ? 0 : rand(14, 18) });
+    const it = this._add({ type: 'weapon', weaponId: id, mesh, pos: pos.clone(), vel: vel.clone(), life: 60, thrown: true, wasThrown: true, owner, hitSet: new Set(), spin: W.kind === 'pierce' ? 0 : rand(14, 18) });
     it.axis = new V3().crossVectors(vel, new V3(0, 1, 0)).normalize();
     if (it.axis.lengthSq() < 0.1) it.axis.set(1, 0, 0);
     it.dir = vel.clone().normalize();
@@ -148,7 +148,6 @@ export class Pickups {
           it.mesh.rotation.z += it.ang.z * dt;
         }
         if (it.thrown && !it.ground) this._thrownHits(it);
-        if (it.thrown && g.run.mods.returnThrow && it.age > 0.7 && !it.returned) this._return(it);
         if (it.type === 'tomato') this._tomato(it);
         if (!this.items.includes(it)) continue;
         const r = Math.hypot(it.pos.x, it.pos.z);
@@ -190,6 +189,7 @@ export class Pickups {
         it.bob = (it.bob || Math.random() * 6) + dt * 3;
         it.mesh.position.y = it.pos.y + 0.06 + Math.sin(it.bob) * 0.04;
       }
+      if (it.wasThrown && !it.returned && g.run && g.run.mods.returnThrow && (it.age > 0.65 || it.ground)) { this._return(it); if (!this.items.includes(it)) continue; }
       if (!it.ground || it.type === 'weapon' || it.type === 'debris') it.mesh.position.copy(it.pos);
       // magnet / collection
       if (P.dead) continue;

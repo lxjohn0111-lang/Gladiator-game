@@ -790,6 +790,7 @@ export class Game {
     const P = this.player;
     const frozen = this.paused || this.adPause || (this.playing && !this.input.locked && !this.noLock && !P.dead && !this.dying);
     this.inputActive = this.playing && !frozen && !P.dead;
+    this.input.gameActive = this.playing && !this.paused && !this.menu.open;
     if (this.playing && !this.paused && !this.input.locked && !this.noLock && !P.dead && !this.dying && !this.menu.open && performance.now() - this.input.lockReqT > 700) this.clickOv.classList.add('on');
     // time scale
     let ts = 1;

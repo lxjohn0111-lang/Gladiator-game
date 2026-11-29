@@ -806,7 +806,7 @@ export class Enemy {
     this.bd = damp(this.bd, bend, 8, dt);
     this.crouch = damp(this.crouch, crouch, 8, dt);
     // two-handed: left hand on the shaft
-    const twoGrip = this.two && this.armed && st !== 'beg' && st !== 'stagger' && st !== 'knock';
+    const twoGrip = this.two && this.armed && !this.shield && st !== 'beg' && st !== 'stagger' && st !== 'knock';
     // feet
     const fR = P.fR, fL = P.fL;
     const kneel = st === 'beg';

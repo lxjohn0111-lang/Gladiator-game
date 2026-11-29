@@ -77,3 +77,7 @@ src/actors   humanoid rig + IK, verlet ragdoll, enemy AI, wolves, player & sword
 src/game     game loop & events, combat resolver, wave director, crowd/favour, progression & blessings
 src/ui       HUD, menus (the Lanista's Ledger), stylesheet
 ```
+
+## Ready-made upload
+
+`release/clamor-crazygames.zip` is a production build (about 750 KB) with `index.html` at the root. You can upload it to the CrazyGames developer portal as-is. Rebuild it after any changes with `npm run build` and zip the contents of `dist/`.

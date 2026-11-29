@@ -435,8 +435,8 @@ export class Player {
     const pe = this.punchT >= 0 ? (this.punchT < 0.09 ? smooth(this.punchT / 0.09) : 1 - smooth(Math.min(1, (this.punchT - 0.09) / 0.23))) : 0;
     const gy = this.guard ? 0.08 : 0;
     const rP = this.punchSide === 0 ? pe : 0, lP = this.punchSide === 1 ? pe : 0;
-    this._toWorld(0.17 - rP * 0.12, -0.2 + gy + rP * 0.08, -(0.36 + rP * 0.38), _a);
-    this._toWorld(-0.17 + lP * 0.12, -0.18 + gy + lP * 0.08, -(0.32 + lP * 0.38), _b);
+    this._toWorld(0.2 - rP * 0.13, -0.15 + gy + rP * 0.05, -(0.5 + rP * 0.36), _a);
+    this._toWorld(-0.2 + lP * 0.13, -0.13 + gy + lP * 0.05, -(0.46 + lP * 0.36), _b);
     B.hp.copy(_a);
     this.fistL = this.fistL || new V3();
     this.fistL.copy(_b);
