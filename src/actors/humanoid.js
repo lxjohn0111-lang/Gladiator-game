@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { placeSegment, ik2, clamp } from '../core/utils.js';
 import { Ragdoll } from './ragdoll.js';
 import { getEnv } from '../render/env.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export const J = { PELVIS: 0, CHEST: 1, NECK: 2, HEAD: 3, SHR: 4, ELR: 5, HAR: 6, SHL: 7, ELL: 8, HAL: 9, HIR: 10, KNR: 11, FTR: 12, HIL: 13, KNL: 14, FTL: 15 };
 export const NJ = 16;
@@ -63,6 +64,7 @@ export class Humanoid {
     this.part = {};
     for (const p of this.parts) { this.part[p.name] = p; this.group.add(p.g); }
     this._build();
+    this._consolidate();
     this.flashT = 0;
     this.headScale = L.headScale;
   }
@@ -208,6 +210,50 @@ export class Humanoid {
     }
     // scale
     if (s !== 1) for (const p of this.parts) p.g.scale.setScalar(s);
+  }
+
+  /** Merge every part's boxes into at most two vertex-coloured meshes (matte + metal). */
+  _consolidate() {
+    const matte = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, flatShading: true });
+    const metal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.8, flatShading: true });
+    if (getEnv()) { metal.envMap = getEnv(); metal.envMapIntensity = 0.9; }
+    const keep = [];
+    const _m = new THREE.Matrix4(), _inv = new THREE.Matrix4();
+    const col = new THREE.Color();
+    for (const p of this.parts) {
+      p.g.updateMatrixWorld(true);
+      _inv.copy(p.g.matrixWorld).invert();
+      const buckets = { matte: [], metal: [] };
+      const meshes = [];
+      p.g.traverse((o) => { if (o.isMesh) meshes.push(o); });
+      for (const m of meshes) {
+        const mt = m.material;
+        if (!mt.isMeshStandardMaterial || mt.side === THREE.DoubleSide) continue; // eyes, capes stay separate
+        _m.multiplyMatrices(_inv, m.matrixWorld);
+        let geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+        geo.applyMatrix4(_m);
+        for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal') geo.deleteAttribute(k);
+        col.copy(mt.color);
+        const n = geo.attributes.position.count;
+        const c = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) { c[i * 3] = col.r; c[i * 3 + 1] = col.g; c[i * 3 + 2] = col.b; }
+        geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
+        (mt.metalness > 0.5 ? buckets.metal : buckets.matte).push(geo);
+        m.parent.remove(m);
+      }
+      // reset inner transforms that were baked (head inner group scale)
+      for (const ch of [...p.g.children]) if (!ch.isMesh && ch.children.length === 0) p.g.remove(ch);
+      for (const [k, list] of Object.entries(buckets)) {
+        if (!list.length) continue;
+        const merged = mergeGeometries(list, false);
+        const mesh = new THREE.Mesh(merged, k === 'metal' ? metal : matte);
+        mesh.castShadow = true;
+        p.g.add(mesh);
+      }
+    }
+    this.mats = [matte, metal, ...this.mats.filter((m) => m.side === THREE.DoubleSide)];
+    this.matte = matte;
+    this.metalMat = metal;
   }
 
   setFlash(v) {

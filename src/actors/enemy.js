@@ -65,7 +65,7 @@ export class Enemy {
       this.shieldKind = useShield;
       game.scene.add(this.shield);
     }
-    if (opts.gold) for (const m of this.h.mats) { m.color.lerp(new THREE.Color('#d6a640'), 0.65); m.metalness = 0.8; m.roughness = 0.3; }
+    if (opts.gold) { this.h.matte.color.set('#ffcf6a'); this.h.matte.metalness = 0.7; this.h.matte.roughness = 0.35; this.h.matte.envMap = this.h.metalMat.envMap; this.h.metalMat.color.set('#ffd27a'); }
     this.gold = !!opts.gold;
     this.pos = (opts.pos || new V3()).clone();
     this.pos.y = 0;

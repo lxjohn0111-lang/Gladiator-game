@@ -489,9 +489,9 @@ export class World {
     const masts = [];
     const R = this.topR + 0.3, Y = this.topY + 6.9;
     const n = 40;
-    const sailPos = [], sailCol = [], sailIdx = [];
+    const sailPos = [], sailCol = [], sailIdx = [], sailUv = [];
     let vb = 0;
-    const cA = new THREE.Color('#e4d6b8').convertSRGBToLinear(), cB = new THREE.Color('#a8321f').convertSRGBToLinear();
+    const cA = new THREE.Color('#ffffff'), cB = new THREE.Color('#e8dcc8');
     for (let i = 0; i < n; i++) {
       const a0 = (i / n) * Math.PI * 2;
       masts.push(at(new THREE.CylinderGeometry(0.12, 0.16, 6, 5), Math.cos(a0) * R, Y + 3, Math.sin(a0) * R));
@@ -506,6 +506,7 @@ export class World {
         const yy = Y + 5.4 + (Y + 1.4 - (Y + 5.4)) * fv - Math.sin(fu * Math.PI) * Math.sin(fv * Math.PI) * 0.7;
         sailPos.push(Math.cos(ang) * rr, yy, Math.sin(ang) * rr);
         sailCol.push(cc.r, cc.g, cc.b);
+        sailUv.push(fu, fv * 3);
       }
       for (let u = 0; u < S; u++) for (let v = 0; v < S; v++) {
         const a = vb + u * (S + 1) + v, b = a + 1, c = a + (S + 1), d = c + 1;
@@ -519,9 +520,12 @@ export class World {
     const sg = new THREE.BufferGeometry();
     sg.setAttribute('position', new THREE.Float32BufferAttribute(sailPos, 3));
     sg.setAttribute('color', new THREE.Float32BufferAttribute(sailCol, 3));
+    sg.setAttribute('uv', new THREE.Float32BufferAttribute(sailUv, 2));
     sg.setIndex(sailIdx);
     sg.computeVertexNormals();
-    const sm = new THREE.Mesh(sg, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, emissive: new THREE.Color('#5a3a22'), flatShading: true }));
+    const sailTex = T.velariumTexture('#efe2c4', '#b8402a');
+    sailTex.repeat.set(1, 1);
+    const sm = new THREE.Mesh(sg, new THREE.MeshLambertMaterial({ map: sailTex, side: THREE.DoubleSide, emissive: new THREE.Color('#4a3424'), emissiveMap: sailTex, flatShading: true }));
     this.sailMat = sm.material;
     sm.castShadow = true;
     sm.receiveShadow = true;
@@ -616,7 +620,7 @@ export class World {
     }
     const dg = new THREE.BufferGeometry();
     dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
-    this.dustMat = new THREE.PointsMaterial({ color: new THREE.Color(1.2, 0.9, 0.55), size: 0.03, transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending });
+    this.dustMat = new THREE.PointsMaterial({ color: new THREE.Color(1.2, 0.9, 0.55), size: 1.6, sizeAttenuation: false, transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending });
     this.dustPts = new THREE.Points(dg, this.dustMat);
     this.dustPts.frustumCulled = false;
     this.scene.add(this.dustPts);
@@ -641,7 +645,7 @@ export class World {
     for (let i = 0; i < an; i++) { ap[i * 3] = rand(-25, 25); ap[i * 3 + 1] = rand(0, 22); ap[i * 3 + 2] = rand(-25, 25); }
     const ag = new THREE.BufferGeometry();
     ag.setAttribute('position', new THREE.BufferAttribute(ap, 3));
-    this.ashMat = new THREE.PointsMaterial({ color: new THREE.Color(0.5, 0.45, 0.42), size: 0.06, transparent: true, opacity: 0, depthWrite: false });
+    this.ashMat = new THREE.PointsMaterial({ color: new THREE.Color(0.5, 0.45, 0.42), size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false });
     this.ash = new THREE.Points(ag, this.ashMat);
     this.ash.frustumCulled = false;
     this.ash.visible = false;

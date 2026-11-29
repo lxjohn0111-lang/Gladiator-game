@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { shieldTexture } from '../render/textures.js';
 import { getEnv } from '../render/env.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 // Weapon convention: grip point (main hand) at the origin, blade/shaft along +Y.
 export const WEAPONS = {
@@ -234,9 +235,30 @@ export function buildWeapon(id, opts = {}) {
     default:
       break;
   }
+  consolidate(g);
   g.userData.bladeMat = bladeMat;
   g.userData.id = id;
   return g;
+}
+
+/** Merge a group's meshes per material (fewer draw calls). */
+function consolidate(g) {
+  const by = new Map();
+  for (const m of [...g.children]) {
+    if (!m.isMesh) continue;
+    let geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+    m.updateMatrix();
+    geo.applyMatrix4(m.matrix);
+    for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal') geo.deleteAttribute(k);
+    if (!by.has(m.material)) by.set(m.material, []);
+    by.get(m.material).push(geo);
+    g.remove(m);
+  }
+  for (const [mat, list] of by) {
+    const mesh = new THREE.Mesh(list.length > 1 ? mergeGeometries(list, false) : list[0], mat);
+    mesh.castShadow = true;
+    g.add(mesh);
+  }
 }
 
 export function buildShield(kind = 'scutum', base = '#8e1b12', trim = '#d8a64a') {

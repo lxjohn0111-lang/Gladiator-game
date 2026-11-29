@@ -149,8 +149,9 @@ export class HUD {
     }
   }
 
-  splat() {
+  splat(kind = 'fruit') {
     const s = this.$('h-splat');
+    s.classList.toggle('blood', kind === 'blood');
     s.style.left = (30 + Math.random() * 40) + '%';
     s.style.top = (25 + Math.random() * 40) + '%';
     s.classList.remove('on'); void s.offsetWidth; s.classList.add('on');

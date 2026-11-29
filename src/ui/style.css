@@ -372,3 +372,5 @@ button { font-family: var(--serif); cursor: pointer; }
 .clickov div { text-align: center; padding: 18px 40px; background: linear-gradient(180deg, rgba(60,38,20,0.95), rgba(18,11,7,0.95)); box-shadow: 0 0 0 1px #000, 0 0 0 3px var(--bronze); }
 .clickov b { display: block; font-weight: 900; font-size: 26px; letter-spacing: 0.25em; color: var(--gold-l); animation: pulseT 1.4s infinite; }
 .clickov em { font-family: var(--fell); font-size: 16px; color: var(--ash); }
+
+.ov-splat.blood { filter: saturate(1.4) brightness(0.55) hue-rotate(-12deg); }

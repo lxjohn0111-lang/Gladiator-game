@@ -199,7 +199,7 @@ export class Player {
       this.hand2.x = damp(this.hand2.x, REST.x, 6, dt);
       this.hand2.y = damp(this.hand2.y, REST.y, 6, dt);
     }
-    if (input.mUp[0] && g.inputActive && !this.unarmed) {
+    if (input.mUp[0] && g.inputActive && !this.unarmed && g.time - (g.runStartT || 0) > 0.4) {
       if (g.time - this.lmbT < 0.24 && this.drag < 45 && this.thrustT < 0 && this.st > 6) {
         this.thrustT = 0;
         this._spend(11 * this.W.weight);

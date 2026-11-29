@@ -229,19 +229,18 @@ export class Combat {
               e.atk.hit = true;
               const p = c1.clone();
               if (P.guard && g.time - P.guardStart < 0.2 * g.run.mods.parryWindow) { g.onParry(e, p, true); break; }
-              if (B.speed > 6 || P.guard) {
-                if (B.speed > 9 && !P.guard) g.onParry(e, p, false);
-                else {
-                  e.recoil(0.9);
-                  g.audio.clang(1, p);
-                  g.particles.sparks(p, _c.set(P.pos.x - e.pos.x, 0.3, P.pos.z - e.pos.z).normalize(), 14);
-                  g.hitstop(0.05);
-                  g.cam.shake(0.08);
-                  P._spend(e.moveDmg * 0.6 * g.run.mods.blockCost);
-                  B.tv.addScaledVector(_c.subVectors(Bt, A).normalize(), -3);
-                }
-                break;
-              }
+              if (B.speed > 9 && !P.guard) { g.onParry(e, p, false); break; }
+              // the blow lands on our steel: deflected. A held guard or a moving blade turns it harder.
+              const active = B.speed > 6 || P.guard;
+              e.recoil(active ? 0.9 : 0.5);
+              g.audio.clang(active ? 1 : 0.7, p);
+              g.particles.sparks(p, _c.set(P.pos.x - e.pos.x, 0.3, P.pos.z - e.pos.z).normalize(), active ? 14 : 8);
+              g.hitstop(0.05);
+              g.cam.shake(active ? 0.08 : 0.14);
+              P._spend(e.moveDmg * (active ? 0.6 : 1.0) * g.run.mods.blockCost);
+              B.tv.addScaledVector(_c.subVectors(Bt, A).normalize(), active ? -3 : -6);
+              if (P.st <= 0) { P.stun = 0.4; P.hurt(e.moveDmg * 0.4, _c.set(P.pos.x - e.pos.x, 0, P.pos.z - e.pos.z).normalize(), e, 'cut'); }
+              break;
             }
           }
           const d2 = segSeg(A, Bt, ca, cb, res, c1, c2);

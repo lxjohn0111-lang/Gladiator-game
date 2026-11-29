@@ -167,8 +167,14 @@ export class Game {
 
   _wireEvents() {
     this.input.onLockChange = (locked, err) => {
-      if (err) { this.noLock = true; if (this.playing && !this.menu.open) this._hideClickOv(); return; }
-      if (locked) { this._hideClickOv(); if (this.playing && !this.paused && !this.player.dead) this.sdk.gameplayStart(); }
+      if (err) {
+        // browsers refuse a re-lock right after Esc; only give up on pointer lock after repeated failures
+        this.lockErrors = (this.lockErrors || 0) + 1;
+        if (this.lockErrors >= 4 || !('requestPointerLock' in this.input.el)) { this.noLock = true; this._hideClickOv(); }
+        else if (this.playing && !this.paused && !this.menu.open) this.clickOv.classList.add('on');
+        return;
+      }
+      if (locked) { this.lockErrors = 0; this._hideClickOv(); if (this.playing && !this.paused && !this.player.dead) this.sdk.gameplayStart(); }
       else if (this.playing && !this.paused && !this.player.dead && !this.noLock) this.pause();
     };
     this.input.onAnyKey = (e) => {
@@ -241,6 +247,7 @@ export class Game {
     this.stats.runs++;
     this.playing = true;
     this.paused = false;
+    this.runStartT = this.time;
     this.director.start(trial);
     if (fromAttract && this.attractEnemy && this.attractEnemy.alive) {
       // the recruit who taunted you is your first foe
@@ -344,6 +351,7 @@ export class Game {
     this.crowd.add(20, null);
     this.clickOv.classList.add('on');
     this.input.lock();
+    if (this.noLock) { this._hideClickOv(); this.sdk.gameplayStart(); }
   }
 
   finishRun(killer) {
@@ -704,6 +712,7 @@ export class Game {
       this.wishEvent('decap');
       if (run.mods.decapHeal > 0) { this.player.heal(run.mods.decapHeal); this.player.st = this.player.maxSt; this.particles.heal(this.player.eye, 12); }
       this.slowmo(0.3, 0.75);
+      if (e.chest && e.chest.distanceTo(this.player.eye) < 2.4 && this.gore >= 2) this.hud.splat('blood');
       this.audio.gasp();
       setTimeout(() => this.audio.cheer(1.2), 250);
     }
